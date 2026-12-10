@@ -1,21 +1,22 @@
 class CliEvents {
-    private static var listening = false
+    private static var messagePort: CFMessagePort?
     static let portName = "\(App.bundleIdentifier).cli"
 
     static func observe() {
-        guard !listening else { return }
-        listening = true
+        guard messagePort == nil else { return }
         var context = CFMessagePortContext(version: 0, info: nil, retain: nil, release: nil, copyDescription: nil)
         if let messagePort = CFMessagePortCreateLocal(nil, portName as CFString, handleEvent, &context, nil),
            let source = CFMessagePortCreateRunLoopSource(nil, messagePort, 0) {
+            self.messagePort = messagePort
             CFRunLoopAddSource(BackgroundWork.cliEventsThread.runLoop, source, .commonModes)
         } else {
             Logger.error { "Can't listen on message port. Is another AltTab already running?" }
-            // TODO: should we quit or restart here?
-            // It's complex since AltTab can be restarted sometimes,
-            // and the new instance may coexist with the old for some duration
-            // There is also the case of multiple instances at login
         }
+    }
+
+    static func stop() {
+        if let messagePort { CFMessagePortInvalidate(messagePort) }
+        messagePort = nil
     }
 
     /// Returning nil is not an error the caller can see: a NULL from a message-port callback arrives as a
@@ -144,6 +145,12 @@ class CliServer {
             return QaTelemetryDrain(v: TrackingTelemetryState.schemaVersion,
                 records: TrackingTelemetryRecorder.drain())
         }
+        if rawValue.hasPrefix("--qa-delay-ws-destroy=") {
+            let raw = rawValue.dropFirst("--qa-delay-ws-destroy=".count)
+            guard raw.isEmpty || UInt32(raw).map({ $0 > 0 }) == true else { return error }
+            WindowServerEvents.delayNextDestructionForQa = UInt32(raw)
+            return noOutput
+        }
         // **Fault injection: make an app look like one that never announces its window closes.** Takes a
         // comma-separated pid list and REPLACES the muted set; an empty value clears it. Its
         // `elementDestroyed` deliveries are then dropped on arrival, so the app never proves it delivers and
@@ -254,6 +261,7 @@ class CliServer {
                 focusedAt: w.focusedAt,
                 position: w.position,
                 size: w.size,
+                trackingSource: w.isWindowlessApp ? nil : w.trackingSource.rawValue,
                 axHash: w.axUiElement.map { Int(CFHash($0) % 100000) })
         }
         let groups = TabGroups.membersByGroup.map {
@@ -278,6 +286,8 @@ class CliServer {
             screens: qaScreens(),
             missionControl: MissionControl.state().rawValue,
             switcherVisible: SwitcherSession.isActive,
+            previewWid: PreviewPanel.qaWindowId,
+            previewPixelSize: PreviewPanel.qaPixelSize,
             selectedIndex: SwitcherSession.current?.selectedIndex,
             selectionCommitCount: selectionCommitCount,
             lastSelectionCommitWid: lastSelectionCommitWid,
@@ -338,6 +348,7 @@ class CliServer {
                 thumbnailSize: view.thumbnail.isHidden ? nil : view.thumbnail.frame.size,
                 x: frame.origin.x, y: frame.origin.y, w: frame.size.width, h: frame.size.height,
                 thumbY: view.thumbnail.frame.origin.y, labelY: view.label.frame.origin.y,
+                visibleLabelX: view.label.isHidden ? nil : view.label.frame.minX, visibleLabelWidth: view.label.isHidden ? nil : view.label.frame.width,
                 row: window.rowIndex ?? -1,
                 pointerTarget: pointerTarget(view))
         }
@@ -396,6 +407,9 @@ class CliServer {
         /// skipped, and whether a pick may focus — and nothing else reports it.
         var missionControl: String
         var switcherVisible: Bool
+        var previewObservation = true
+        var previewWid: CGWindowID?
+        var previewPixelSize: CGSize?
         var selectedIndex: Int?
         /// DEBUG builds count the selections handed to the focus path. The QA harness snapshots the count
         /// before injecting input, so it can judge a release after the switcher has correctly closed.
@@ -465,6 +479,8 @@ class CliServer {
         var h: CGFloat
         var thumbY: CGFloat
         var labelY: CGFloat
+        var visibleLabelX: CGFloat?
+        var visibleLabelWidth: CGFloat?
         var row: Int
         /// Where to post a pointer event to land on the tile (`pointerTarget`); nil when it is not on screen.
         var pointerTarget: CGPoint?
@@ -534,6 +550,7 @@ class CliServer {
         var focusedAt: TimeInterval
         var position: CGPoint?
         var size: CGSize?
+        var trackingSource: String?
         var axHash: Int?
     }
     #endif

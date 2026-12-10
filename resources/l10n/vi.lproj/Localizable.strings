@@ -95,7 +95,7 @@
 "Deactivate license on this machine" = "Hủy kích hoạt giấy phép trên máy này";
 "Deactivation failed" = "Hủy kích hoạt thất bại";
 "Deactivation was rejected by the server." = "Máy chủ đã từ chối hủy kích hoạt.";
-"Debug tools" = "Công cụ gỡ lỗi";
+"Debug Logs" = "Nhật ký gỡ lỗi";
 "Device Control" = "Điều khiển thiết bị";
 "Dinner" = "Bữa tối";
 "Disabled" = "Đã tắt";
@@ -269,7 +269,6 @@
 "Show only %@ windows (active app)" = "Chỉ hiện cửa sổ của %@ (ứng dụng đang hoạt động)";
 "Show separate window for each tab" = "Hiển thị cửa sổ riêng cho mỗi tab";
 "Show single window for all tabs" = "Hiển thị một cửa sổ cho tất cả tab";
-"Show the search hint" = "Hiển thị gợi ý tìm kiếm";
 "Show titles" = "Hiển thị tiêu đề";
 "Show windows from applications" = "Hiển thị cửa sổ từ các ứng dụng";
 "Show windows from screens" = "Hiển thị cửa sổ từ các màn hình";
@@ -347,6 +346,7 @@
 "Window previews" = "Bản xem trước cửa sổ";
 "Window Title" = "Tiêu đề cửa sổ";
 "Window title contains" = "Tiêu đề cửa sổ chứa";
+"Window title does not contain" = "Tiêu đề cửa sổ không chứa";
 "Windows under the cursor" = "Cửa sổ dưới con trỏ";
 "Windows will show as app icons" = "Cửa sổ sẽ hiển thị dưới dạng biểu tượng ứng dụng";
 "With Pro" = "Có Pro";
@@ -361,3 +361,16 @@
 "Your feedback will be submitted as a public GitHub issue." = "Phản hồi của bạn sẽ được gửi dưới dạng GitHub Issue công khai.";
 "Your Pro trial starts when AltTab is ready" = "Bản dùng thử Pro bắt đầu khi AltTab sẵn sàng";
 "Your settings reset every time AltTab restarts." = "Cài đặt của bạn bị đặt lại mỗi khi AltTab khởi động lại.";
+
+/* Startup recovery */
+"AltTab couldn’t start." = "Không thể khởi động AltTab.";
+
+/* Startup recovery */
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab không thể truy cập bàn phím hoặc chuột. Bạn có thể thử lại hoặc thoát AltTab.";
+
+/* Startup recovery */
+"Try again" = "Thử lại";
+"AltTab Pro is still here" = "AltTab Pro vẫn luôn sẵn sàng";
+"Not now" = "Để sau";
+"Search, extra shortcuts and App Icons are a one-time purchase away." = "Tìm kiếm, phím tắt bổ sung và Biểu tượng ứng dụng có sẵn chỉ với một lần mua.";
+"You've used AltTab %@ times over the last %d months." = "Bạn đã dùng AltTab %1$@ lần trong %2$d tháng qua.";

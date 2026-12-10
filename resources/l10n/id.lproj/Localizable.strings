@@ -95,7 +95,7 @@
 "Deactivate license on this machine" = "Nonaktifkan lisensi pada mesin ini";
 "Deactivation failed" = "Penonaktifan gagal";
 "Deactivation was rejected by the server." = "Penonaktifan ditolak oleh server.";
-"Debug tools" = "Alat debug";
+"Debug Logs" = "Log debug";
 "Device Control" = "Kontrol Perangkat";
 "Dinner" = "Makan malam";
 "Disabled" = "Dinonaktifkan";
@@ -269,7 +269,6 @@
 "Show only %@ windows (active app)" = "Tampilkan hanya jendela %@ (aplikasi aktif)";
 "Show separate window for each tab" = "Tampilkan jendela terpisah untuk setiap tab";
 "Show single window for all tabs" = "Tampilkan satu jendela untuk semua tab";
-"Show the search hint" = "Tampilkan petunjuk pencarian";
 "Show titles" = "Tampilkan judul";
 "Show windows from applications" = "Tampilkan jendela dari aplikasi";
 "Show windows from screens" = "Tampilkan jendela dari layar";
@@ -347,6 +346,7 @@
 "Window previews" = "Pratinjau jendela";
 "Window Title" = "Judul Jendela";
 "Window title contains" = "Judul jendela mengandung";
+"Window title does not contain" = "Judul jendela tidak mengandung";
 "Windows under the cursor" = "Jendela di bawah kursor";
 "Windows will show as app icons" = "Jendela akan ditampilkan sebagai ikon aplikasi";
 "With Pro" = "Dengan Pro";
@@ -361,3 +361,16 @@
 "Your feedback will be submitted as a public GitHub issue." = "Masukan Anda akan dikirim sebagai isu GitHub publik.";
 "Your Pro trial starts when AltTab is ready" = "Uji coba Pro dimulai saat AltTab siap digunakan";
 "Your settings reset every time AltTab restarts." = "Pengaturan Anda diatur ulang setiap kali AltTab dimulai ulang.";
+
+/* Startup recovery */
+"AltTab couldn’t start." = "AltTab tidak dapat dimulai.";
+
+/* Startup recovery */
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab tidak dapat mengakses keyboard atau mouse. Anda dapat mencoba lagi atau keluar dari AltTab.";
+
+/* Startup recovery */
+"Try again" = "Coba lagi";
+"AltTab Pro is still here" = "AltTab Pro masih tersedia";
+"Not now" = "Tidak sekarang";
+"Search, extra shortcuts and App Icons are a one-time purchase away." = "Pencarian, pintasan tambahan, dan Ikon App tersedia dengan sekali pembelian.";
+"You've used AltTab %@ times over the last %d months." = "Anda telah menggunakan AltTab %1$@ kali selama %2$d bulan terakhir.";

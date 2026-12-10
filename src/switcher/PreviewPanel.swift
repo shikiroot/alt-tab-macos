@@ -1,11 +1,32 @@
 import Cocoa
+#if DEBUG
+import IOSurface
+#endif
 
-class PreviewPanel: NSPanel {
+class PreviewPanel: NSPanel, SwitcherAuxiliarySurface {
     private static let previewView = LightImageView()
     private static let borderView = BorderView()
     private static var currentId: CGWindowID?
     static var shared: PreviewPanel!
     private(set) static var windowId: CGWindowID?
+
+    #if DEBUG
+    static var qaWindowId: CGWindowID? { shared?.isVisible == true ? currentId : nil }
+
+    /// Read the displayed layer itself: a queued request or cached thumbnail does not prove a sharp Preview landed.
+    static var qaPixelSize: CGSize? {
+        guard qaWindowId != nil, let contents = previewView.imageLayer.contents else { return nil }
+        let value = contents as CFTypeRef
+        if CFGetTypeID(value) == CGImage.typeID {
+            return unsafeBitCast(value, to: CGImage.self).size()
+        }
+        if CFGetTypeID(value) == IOSurfaceGetTypeID() {
+            let surface = unsafeBitCast(value, to: IOSurfaceRef.self)
+            return CGSize(width: IOSurfaceGetWidth(surface), height: IOSurfaceGetHeight(surface))
+        }
+        return nil
+    }
+    #endif
 
     /// `.titled` would make it eligible, and the preview outlives the switcher after a focus (`beginHideUi`'s
     /// `keepPreview`): ordering out the key `TilesPanel` once the target is front made AppKit hand key to this
@@ -64,7 +85,8 @@ class PreviewPanel: NSPanel {
     /// frame in this static view for the rest of the app's lifetime, defeating the session-scoped
     /// Preview-frame cache's release-on-hide (#5861).
     static func hide() {
-        Self.shared.orderOut(nil)
+        if Self.shared.isVisible { Self.shared.orderOut(nil) }
+        guard currentId != nil else { return }
         previewView.releaseImage()
         currentId = nil
     }

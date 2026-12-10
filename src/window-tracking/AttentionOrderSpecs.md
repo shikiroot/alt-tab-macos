@@ -12,7 +12,7 @@ lets AltTab's own request back in through some other surface.
     NSWorkspace activation ─┐
     kAXFocusedWindow reads ─┴─→ TrackedWindowStateBridge.dispatch ─→ AttentionEngine.dispatched ─┐
                                                                                                  │
-    the app's AXObserver ─→ AxObserverRegistry ─→ AttentionEngine.axSemanticFocus (60ms settle) ─┤
+    the app's AXObserver ─→ AxObserverRegistry ─→ AttentionEngine.axSemanticFocus ───────────────┤
                                                                                                  │
     the click (type 13) ──→ WindowAttentionEvents ─→ AttentionEngine.directedAttention ──────────┤
                                                                                                  ▼
@@ -38,6 +38,9 @@ one-window-per-app representation consume this statement. Unknown is never inter
 
 - **an attention decision** — a click naming its target, or an app answering which of its windows it
   considers focused (including Cmd+`). The only source that may claim the user moved.
+- An external activation can identify the app before Mission Control identifies the selected window.
+  When the overview or Space membership calls the stored window into question, the order waits for a
+  window named during that visit. Only that window moves ahead of the one just left (#6205).
 - **not AltTab's own switch.** Picking a tile asks the OS to focus a window; the order moves when the OS
   reports that it did (the activation, then the app's answer or the read made after the focus operation).
   A focus that did not take would otherwise leave the order claiming a window the user never reached, and
@@ -49,9 +52,13 @@ one-window-per-app representation consume this statement. Unknown is never inter
   boundary below rather than an exception to it.
 - **a structural repair** — the front window closed and something has to take its place, or a tab group
   changed which member it draws. Not a claim about the user at all.
+- **a windowless app activation** — the confirmed front process names the app entry directly. This
+  applies only when a placeholder exists and no non-phantom window remains; it cannot guess a real window.
 
-Nothing else. `WindowEventReducer.applyFocusAndBump` is the only function that writes `focusedAt`, and it
-takes an `AttentionWriteSource` naming which of the two entitled it. In particular the WindowServer's order
+For real-window attention, `WindowEventReducer.applyFocusAndBump` writes `focusedAt` and takes an
+`AttentionWriteSource` naming which source entitled it. A windowless entry inherits its last window's
+focus time and relative rank when created, and `noteWindowlessFocus` records confirmed app activations.
+Closing a background window cannot promote its app ahead of a newer focus. In particular the WindowServer's order
 and focus family (808/815/816) cannot move the order: measured across twelve scenarios, it never names a
 window accessibility had not already named, it always names it later, and on an activation it fires once per
 on-Space window, which is a set rather than an answer.
@@ -95,14 +102,13 @@ wedged app likewise names only its process; the model preserves its last confirm
 
 ## Timing bounds
 
-`AttentionSettlePolicy.settle` (60ms) collapses an app's burst of answers to its last one — an app raising
-all its windows answers once per window, each answer true, and the run ends where it started (#5974). It is
-the only arbitration delay in the attention path. The AX answer's process generation and ingress sequence
-are captured before that delay; the timer changes commit time, never evidence order. Thus an exact click
-arriving while AX settles remains newer when the timer fires. Widening the settle is not free: it delays
-every genuine switch by the same amount, against a measured floor of 219ms for the fastest human action ever captured.
-Raises spaced wider than the settle commit separately and #5974's shape returns; the live runs watch that limit
-in amber rather than asserting it away.
+`AttentionSettlePolicy` collapses an app's burst of answers to its last one. An app raising all its windows
+answers once per window and ends where it started (#5974). An app redirecting focus may end on a different
+window (WL-04). Recent user input selects the short quiet interval, and an app acting on its own gets
+longer to finish. The policy's [timing rules and examples](AttentionSettlePolicySpecs.md) give the bounds.
+The AX answer's process generation and ingress sequence are captured on arrival, so an exact click
+arriving during the settle remains newer when the timer fires. Changes spaced beyond the quiet interval
+commit separately.
 
-The factless-activation read has a separate 250ms messaging timeout. It is a blocking-IPC safety bound, not
-an arbitration delay: it runs off-main and only when the model has no per-process fact.
+The activation read has a separate 250ms messaging timeout. It is a blocking-IPC safety bound, not
+an arbitration delay: it runs off-main and only when the current activation lacks a confirmed window and a verification read.
